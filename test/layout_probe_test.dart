@@ -67,7 +67,7 @@ void main() {
         cells['${level.id}:${cell.row},${cell.col}'] = [c.dx, c.dy];
       }
     }
-    final randomDoor = find.byIcon(Icons.casino_rounded);
+    final randomDoor = find.byIcon(Icons.shuffle_rounded);
     if (randomDoor.evaluate().isNotEmpty) {
       final centre = tester.getCenter(randomDoor.first);
       out['random'] = [centre.dx, centre.dy];

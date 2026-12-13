@@ -11,3 +11,10 @@ build/
 # Local
 .DS_Store
 /tmp/
+
+# Android signing: never in the repository
+android/key.properties
+android/app/*.jks
+android/app/*.keystore
+*.jks
+*.keystore

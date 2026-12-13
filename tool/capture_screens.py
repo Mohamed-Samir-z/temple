@@ -73,6 +73,19 @@ def main():
             page.wait_for_timeout(900)
         page.wait_for_timeout(settle)
 
+    def solve_and_catch_burst(page, level_id, name):
+        """Taps the answer, then shoots while the light is still flying."""
+        answer = solutions[level_id]
+        for row, col in answer[:-1]:
+            page.mouse.click(*cells['%s:%d,%d' % (level_id, row, col)])
+            page.wait_for_timeout(900)
+        row, col = answer[-1]
+        page.mouse.click(*cells['%s:%d,%d' % (level_id, row, col)])
+        page.wait_for_timeout(230)
+        page.screenshot(path=os.path.join(OUT, name + '.png'))
+        print('shot', name, '(mid-burst)')
+        page.wait_for_timeout(1200)
+
     os.makedirs(OUT, exist_ok=True)
 
     def shot(page, name):
@@ -109,8 +122,7 @@ def main():
         page.mouse.click(*tile(1))
         page.wait_for_timeout(1800)
         shot(page, '02_level1_start')
-        tap_solution(page, 'gen-01', settle=700)
-        shot(page, '03_level1_solved')
+        solve_and_catch_burst(page, 'gen-01', '03_level1_solved')
         page.mouse.click(*BACK)
         page.wait_for_timeout(1400)
 
