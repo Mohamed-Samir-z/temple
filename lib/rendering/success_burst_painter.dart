@@ -23,7 +23,7 @@ class SuccessBurstPainter extends CustomPainter {
 
   final int seed;
 
-  static const int particleCount = 26;
+  static const int particleCount = 30;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -35,8 +35,15 @@ class SuccessBurstPainter extends CustomPainter {
     final paint = Paint()..style = PaintingStyle.fill;
 
     // The halo first: a ring that widens and dies.
-    paint.color = GameColors.alpha(GameColors.light, 0.22 * fade);
-    canvas.drawCircle(origin, 10 + 54 * t, paint);
+    paint.color = GameColors.alpha(GameColors.light, 0.30 * fade);
+    canvas.drawCircle(origin, 12 + 62 * t, paint);
+
+    // A hard white ring, so the burst reads even on sand.
+    final ring = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..color = Colors.white.withValues(alpha: 0.55 * fade);
+    canvas.drawCircle(origin, 8 + 70 * t, ring);
 
     for (var i = 0; i < particleCount; i++) {
       final angle = random.nextDouble() * math.pi * 2;
@@ -48,11 +55,10 @@ class SuccessBurstPainter extends CustomPainter {
             math.cos(angle) * speed * t,
             math.sin(angle) * speed * t * 0.5 - rise * t,
           );
-      paint.color = GameColors.alpha(
-        i.isEven ? GameColors.light : GameColors.gold,
-        0.85 * fade,
-      );
-      canvas.drawCircle(position, (2.6 - 1.7 * t) * size, paint);
+      paint.color = i.isEven
+          ? Colors.white.withValues(alpha: 0.95 * fade)
+          : GameColors.alpha(GameColors.light, 0.9 * fade);
+      canvas.drawCircle(position, (3.2 - 2.0 * t) * size, paint);
     }
   }
 
