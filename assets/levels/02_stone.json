@@ -1,0 +1,24 @@
+{
+  "id": "stone",
+  "titleAr": "الحجر",
+  "titleEn": "Stone",
+  "par": 2,
+  "source": {
+    "row": 3,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 8
+  },
+  "grid": [
+    "..b.....",
+    "........",
+    "........",
+    "@./.....",
+    "........",
+    "../...o.",
+    "........",
+    ".....D.."
+  ]
+}

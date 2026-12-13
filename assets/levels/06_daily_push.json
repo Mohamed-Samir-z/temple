@@ -1,0 +1,25 @@
+{
+  "id": "daily-push",
+  "titleAr": "تحدي اليوم",
+  "titleEn": "Daily",
+  "par": 1,
+  "source": {
+    "row": 3,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 8,
+    "movableBlocks": true
+  },
+  "grid": [
+    "........",
+    "........",
+    "........",
+    "@..v..o.",
+    "........",
+    "........",
+    "........",
+    ".......D"
+  ]
+}

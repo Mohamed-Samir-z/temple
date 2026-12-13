@@ -1,0 +1,31 @@
+{
+  "id": "daily-one-colour",
+  "titleAr": "تحدي اليوم",
+  "titleEn": "Daily",
+  "par": 2,
+  "source": {
+    "row": 3,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": true,
+    "beamTint": "amber"
+  },
+  "tints": {
+    "0,2": "amber",
+    "3,2": "amber",
+    "5,2": "lapis"
+  },
+  "grid": [
+    "..\\...o.",
+    "........",
+    "........",
+    "@.\\.....",
+    "........",
+    "..).....",
+    "........",
+    ".......D"
+  ]
+}

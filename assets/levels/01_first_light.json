@@ -1,0 +1,24 @@
+{
+  "id": "first-light",
+  "titleAr": "الضوء الأول",
+  "titleEn": "First Light",
+  "par": 1,
+  "source": {
+    "row": 4,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 8
+  },
+  "grid": [
+    "....o...",
+    "........",
+    "........",
+    "........",
+    "@...\\...",
+    "........",
+    "........",
+    "....D..."
+  ]
+}

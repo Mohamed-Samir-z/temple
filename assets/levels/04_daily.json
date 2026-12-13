@@ -1,0 +1,19 @@
+{
+  "id": "daily-reflection",
+  "titleAr": "تحدي اليوم",
+  "titleEn": "Daily",
+  "par": 2,
+  "source": { "row": 3, "col": 0 },
+  "sourceDirection": "east",
+  "rules": { "maxBounces": 2 },
+  "grid": [
+    "........",
+    ".b......",
+    "........",
+    "@../....",
+    "........",
+    "........",
+    ".../..o.",
+    ".......D"
+  ]
+}

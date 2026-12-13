@@ -1,0 +1,20 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  errors:
+    # Flutter 3.47+ nudges every import to package:material_ui. We stay on
+    # package:flutter/material.dart until that package is the default in a
+    # stable release, so the deprecation notices are noise here.
+    deprecated_member_use: ignore
+    # The controllers take plain parameters and copy them into private fields;
+    # initializing formals cannot be used with private named parameters.
+    prefer_initializing_formals: ignore
+  exclude:
+    - build/**
+    - android/**
+    - web/**
+
+linter:
+  rules:
+    prefer_const_constructors: true
+    prefer_final_locals: true

@@ -1,0 +1,24 @@
+{
+  "id": "two-mirrors",
+  "titleAr": "مرآتان",
+  "titleEn": "Two Mirrors",
+  "par": 3,
+  "source": {
+    "row": 0,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 8
+  },
+  "grid": [
+    "@../....",
+    "........",
+    "......o.",
+    "........",
+    "D.......",
+    "........",
+    ".../..\\.",
+    "........"
+  ]
+}
