@@ -1,8 +1,8 @@
 name: bootstrap
 
-# Unpacks the project source from the v0.1.0 release asset into the repository
-# and commits it. Workflow files are excluded here because the Actions token
-# cannot push them; ci.yml is added from the web editor.
+# Unpacks the project source from a release asset into the repository and
+# commits it. Workflow files are excluded here because the Actions token cannot
+# push them; ci.yml is added from the web editor.
 
 on:
   workflow_dispatch:
@@ -19,11 +19,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Download the source zip from the v0.1.0 release
+      - name: Download the source zip from the release
         run: |
           set -euo pipefail
           curl -sSL -o /tmp/temple.zip \
-            https://github.com/Mohamed-Samir-z/temple/releases/download/v0.1.0/3-temple.zip
+            https://github.com/Mohamed-Samir-z/temple/releases/download/v0.2.0/1-temple.zip
           ls -l /tmp/temple.zip
 
       - name: Unpack into the repository
@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           unzip -o -q /tmp/temple.zip -d . -x '.github/*'
           echo "changed entries: $(git status --porcelain | wc -l)"
-          ls lib assets/levels
+          ls lib assets/levels/gen
 
       - name: Commit and push
         run: |
@@ -39,5 +39,5 @@ jobs:
           git config user.name "temple-bootstrap"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "Add Temple Flutter prototype: 3 puzzles, daily challenge, docs"
+          git commit -m "Twenty levels, offline generator, endless campaign, laws in the HUD"
           git push origin HEAD:main
