@@ -31,6 +31,8 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
           printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\nstoreFile=upload-keystore.jks\n' \
             "$KEYSTORE_PASSWORD" "$KEY_PASSWORD" "$KEY_ALIAS" > android/key.properties
+          ls -l android/key.properties android/app/upload-keystore.jks
+          sed 's/=.*/=***/' android/key.properties
           keytool -list -v -keystore android/app/upload-keystore.jks \
             -storepass "$KEYSTORE_PASSWORD" | grep -E 'Alias name|SHA256:'
 
@@ -56,6 +58,19 @@ jobs:
 
       - name: Build release APK
         run: flutter build apk --release
+
+      - name: Show the certificate the APK was signed with
+        run: |
+          set -euo pipefail
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          ls -l "$APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null | tail -1 || true)
+          if [ -n "${BT:-}" ] && [ -x "$BT/apksigner" ]; then
+            "$BT/apksigner" verify --print-certs "$APK" | head -6
+          else
+            echo "apksigner not found; falling back to keytool"
+            keytool -printcert -jarfile "$APK" 2>&1 | grep -E 'Owner:|SHA256:' || true
+          fi
 
       - name: Upload APK as a workflow artifact
         uses: actions/upload-artifact@v4
