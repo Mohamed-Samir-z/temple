@@ -1,0 +1,28 @@
+{
+  "id": "gen-06",
+  "titleAr": "الباب",
+  "titleEn": "Gate",
+  "par": 2,
+  "source": {
+    "row": 7,
+    "col": 2
+  },
+  "sourceDirection": "north",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    ".b......",
+    "........",
+    "........",
+    "......o.",
+    "..../...",
+    "..\\...\\.",
+    "........",
+    "..@...D."
+  ]
+}

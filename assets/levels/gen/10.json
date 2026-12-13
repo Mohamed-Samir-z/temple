@@ -1,0 +1,28 @@
+{
+  "id": "gen-10",
+  "titleAr": "النخيل",
+  "titleEn": "Palms",
+  "par": 3,
+  "source": {
+    "row": 7,
+    "col": 5
+  },
+  "sourceDirection": "north",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "........",
+    ".\\..o...",
+    "........",
+    ".......b",
+    "..\\....D",
+    "./.../b.",
+    "........",
+    ".....@.."
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "gen-12",
+  "titleAr": "النار",
+  "titleEn": "Fire",
+  "par": 4,
+  "source": {
+    "row": 7,
+    "col": 0
+  },
+  "sourceDirection": "north",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "........",
+    "..b.....",
+    "........",
+    "..\\../..",
+    "D.......",
+    "\\.\\....b",
+    ".....o..",
+    "@......."
+  ]
+}

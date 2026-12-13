@@ -6,6 +6,7 @@ import 'package:temple/controllers/game_controller.dart';
 import 'package:temple/core/models/direction.dart';
 import 'package:temple/core/models/grid_position.dart';
 import 'package:temple/core/models/level_data.dart';
+import 'package:temple/data/level_source.dart';
 import 'package:temple/data/save_repository.dart';
 import 'package:temple/main.dart';
 import 'package:temple/screens/game_screen.dart';
@@ -70,7 +71,12 @@ void main() {
     await tester.pump();
 
     expect(find.text('معبد'), findsOneWidget);
-    expect(find.text('مرحلة'), findsWidgets);
+    // The menu is a grid of room numbers, not a list of titles.
+    expect(
+      find.descendant(of: find.byType(GridView), matching: find.text('1')),
+      findsOneWidget,
+    );
+    expect(find.byType(GridView), findsOneWidget);
   });
 
   testWidgets('the language switch turns the title into English',
@@ -88,7 +94,9 @@ void main() {
     await tester.pumpWidget(TempleApp(levels: levels, save: const SaveData()));
     await tester.pump();
 
-    await tester.tap(find.text('مرحلة').first);
+    await tester.tap(
+      find.descendant(of: find.byType(GridView), matching: find.text('1')),
+    );
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
 
@@ -99,7 +107,7 @@ void main() {
 
   testWidgets('solving the first puzzle shows the win card', (tester) async {
     final controller = GameController(
-      levels: levels,
+      levels: FixedLevels(levels),
       saveRepository: const SaveRepository(),
     );
     await tester.pumpWidget(MaterialApp(

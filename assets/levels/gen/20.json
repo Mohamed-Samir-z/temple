@@ -1,0 +1,28 @@
+{
+  "id": "gen-20",
+  "titleAr": "الهيكل",
+  "titleEn": "Sanctum",
+  "par": 5,
+  "source": {
+    "row": 4,
+    "col": 7
+  },
+  "sourceDirection": "west",
+  "rules": {
+    "maxBounces": 6,
+    "coloredMirrors": true,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    ".\\.../..",
+    "........",
+    "././....",
+    ".....ob.",
+    "D../...@",
+    ".....b..",
+    "......b.",
+    "........"
+  ]
+}

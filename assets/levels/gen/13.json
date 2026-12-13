@@ -1,0 +1,28 @@
+{
+  "id": "gen-13",
+  "titleAr": "الحجر",
+  "titleEn": "Stone",
+  "par": 3,
+  "source": {
+    "row": 7,
+    "col": 2
+  },
+  "sourceDirection": "north",
+  "rules": {
+    "maxBounces": 4,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    ".b......",
+    "........",
+    "D./.....",
+    "...o./..",
+    "b.......",
+    "..\\..\\..",
+    "........",
+    "..@....."
+  ]
+}

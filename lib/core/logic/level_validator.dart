@@ -12,6 +12,7 @@ class LevelValidation {
     required this.solutionCount,
     required this.checkedSettings,
     required this.problems,
+    required this.minimumTaps,
   });
 
   final String levelId;
@@ -28,7 +29,9 @@ class LevelValidation {
 
   final List<String> problems;
 
-  int get minimumTaps => shortestSolution?.length ?? -1;
+  /// The fewest taps that light the target. Not the number of mirrors: only
+  /// the mirrors that have to change count.
+  final int minimumTaps;
 
   bool get isValid => solvable && problems.isEmpty;
 
@@ -77,6 +80,7 @@ class LevelValidator {
         solutionCount: 0,
         checkedSettings: 0,
         problems: problems,
+        minimumTaps: -1,
       );
     }
 
@@ -109,6 +113,7 @@ class LevelValidator {
       solutionCount: solutions.length,
       checkedSettings: checked,
       problems: problems,
+      minimumTaps: solutions.isEmpty ? -1 : _taps(initial, solutions.first),
     );
   }
 

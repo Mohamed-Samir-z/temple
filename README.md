@@ -98,11 +98,11 @@ lib/
     logic/     light_solver, mirror_reflector, level_validator
   rendering/   isometric_projection, grid_painter, game_painter, light_painter, game_colors
   controllers/ game_controller, animation_controller, sound_controller
-  data/        level_repository, save_repository, levels/*.json
+  data/        level_catalog, level_source, level_repository, save_repository
   screens/     home_screen, game_screen
   widgets/     hud, star_row, icon_button_round, level_complete_overlay
 assets/
-  levels/*.json    المراحل
+  levels/gen/*.json  العشرين مرحلة المختارة (متولّدة ومتحققة أوفلاين)
   audio/*.wav      ستة أصوات
   icon/            أيقونة التطبيق
 ```
@@ -118,7 +118,22 @@ assets/
 - مسار الضوء بيتحسب مرة واحدة عند كل ضغطة، مش كل إطار.
 - الحالة: `StatefulWidget` + `GameController extends ChangeNotifier` + `ListenableBuilder`.
 - الحفظ محلي: `shared_preferences` بمفاتيح `save_version`, `unlocked_levels`,
-  `completed_levels`, `level_stars`, `sound_enabled`.
+  `completed_levels`, `level_stars`, `sound_enabled`, `highest_completed`,
+  `level_cache`.
+
+## المستويات: عشرين مختارين وبعدهم بلا نهاية
+
+- العشرين الأولانيين بيتولّدوا **أوفلاين** بـ`dart run tool/generate_levels.dart`
+  على منحنى صعوبة محسوب: (أقل عدد حركات × 10) + (عدد العناصر × 4) + (عدد القوانين × 15).
+  أي مستوى مش بيتحل، أو بيطلع بره نطاق صعوبته، بيترمي قبل ما يتكتب.
+- بعد العشرين، `LevelCatalog` بيولّد المستوى من رقمه كبذرة، فالمستوى 47 هو نفسه
+  عند أي حد وفي أي جهاز. الناتج بيتفحص بالمحلّل مرة واحدة وبيتخزن في الكاش.
+- نافذة الفتح: آخر مستوى مكتمل + 3. يعني اللاعب عنده دايماً تلات أبواب قدامه،
+  والتدرج ما بيتكسرش.
+- زرار «مستوى عشوائي» في القائمة بيفتح مستوى مولّد من رقم عشوائي (21–50) ومتحقق،
+  من غير ما يغيّر نافذة الكامبين.
+- منحنى الصعوبة مضمون باختبار: `difficultyBand(n)` ما بينزلش أبدًا مع زيادة `n`،
+  والمستوى 30 مستحيل يطلع أسهل من 12.
 
 ## الاختبارات · Tests
 

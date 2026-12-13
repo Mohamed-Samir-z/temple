@@ -1,0 +1,28 @@
+{
+  "id": "gen-03",
+  "titleAr": "النقش",
+  "titleEn": "Inscription",
+  "par": 1,
+  "source": {
+    "row": 0,
+    "col": 1
+  },
+  "sourceDirection": "south",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    ".@......",
+    "........",
+    "...../..",
+    "D/o.....",
+    "........",
+    "........",
+    "........",
+    "........"
+  ]
+}

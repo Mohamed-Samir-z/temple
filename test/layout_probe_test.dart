@@ -10,27 +10,29 @@ import 'package:temple/data/save_repository.dart';
 import 'package:temple/main.dart';
 import 'package:temple/rendering/isometric_projection.dart';
 
-const paths = [
-  'assets/levels/01_first_light.json',
-  'assets/levels/02_stone.json',
-  'assets/levels/03_two_mirrors.json',
-];
+/// Where every tappable thing sits on a 720x1600 portrait screen.
+///
+/// The screenshot tool reads /tmp/coords.json instead of guessing pixels, so a
+/// layout change is one test run away from correct screenshots.
+const int campaignLength = 20;
 
-List<LevelData> loadLevels() =>
-    [for (final p in paths) LevelRepository.parse(File(p).readAsStringSync())];
+List<LevelData> loadCampaign() => [
+      for (final path in LevelRepository.defaultAssetPaths)
+        LevelRepository.parse(File(path).readAsStringSync()),
+    ];
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('probe home card positions at 720x1600', (tester) async {
+  testWidgets('probe home tile and board positions at 720x1600', (tester) async {
     tester.view.physicalSize = const Size(720, 1600);
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
-    final levels = loadLevels();
+    final campaign = loadCampaign();
     await tester.pumpWidget(TempleApp(
-      levels: levels,
-      save: const SaveData(unlockedLevels: 3),
+      levels: campaign,
+      save: const SaveData(unlockedLevels: campaignLength),
       dailyLevel: LevelRepository.parse(
         File('assets/levels/05_daily_colour.json').readAsStringSync(),
       ),
@@ -39,10 +41,15 @@ void main() {
     ));
     await tester.pump();
 
-    final out = <String, dynamic>{'cards': <List<double>>[]};
-    for (var i = 0; i < levels.length; i++) {
-      final centre = tester.getCenter(find.text(levels[i].titleAr));
-      (out['cards'] as List).add([centre.dx, centre.dy]);
+    final out = <String, dynamic>{'tiles': <String, List<double>>{}};
+
+    // Level tiles are numbered, so the number is the handle.
+    final grid = find.byType(GridView);
+    for (var n = 1; n <= 8; n++) {
+      final tile = find.descendant(of: grid, matching: find.text('$n'));
+      if (tile.evaluate().isEmpty) continue;
+      final centre = tester.getCenter(tile.first);
+      (out['tiles'] as Map<String, List<double>>)['$n'] = [centre.dx, centre.dy];
     }
 
     final projection = IsometricProjection.fit(
@@ -50,14 +57,33 @@ void main() {
       rows: 8,
       cols: 8,
     );
+    final daily = LevelRepository.parse(
+      File('assets/levels/05_daily_colour.json').readAsStringSync(),
+    );
     final cells = <String, List<double>>{};
-    for (final level in levels) {
+    for (final level in [...campaign, daily]) {
       for (final cell in level.rotatables) {
         final c = projection.centerOf(cell);
         cells['${level.id}:${cell.row},${cell.col}'] = [c.dx, c.dy];
       }
     }
+    final randomDoor = find.byIcon(Icons.casino_rounded);
+    if (randomDoor.evaluate().isNotEmpty) {
+      final centre = tester.getCenter(randomDoor.first);
+      out['random'] = [centre.dx, centre.dy];
+    }
+
+    final dailyCard = find.text('تحدي اليوم');
+    if (dailyCard.evaluate().isNotEmpty) {
+      final centre = tester.getCenter(dailyCard.first);
+      out['daily'] = [centre.dx, centre.dy];
+    }
+
     out['cells'] = cells;
+    out['campaign'] = campaign.length;
+
     File('/tmp/coords.json').writeAsStringSync(jsonEncode(out));
+    expect(cells, isNotEmpty);
+    expect((out['tiles'] as Map).isNotEmpty, isTrue);
   });
 }

@@ -10,6 +10,8 @@ class SaveData {
     this.completedLevels = const <String>{},
     this.levelStars = const <String, int>{},
     this.soundEnabled = true,
+    this.highestCompleted = 0,
+    this.levelCache = const <String, String>{},
   });
 
   final int saveVersion;
@@ -21,12 +23,26 @@ class SaveData {
   final Map<String, int> levelStars;
   final bool soundEnabled;
 
+  /// The number of the furthest level ever finished. The campaign always keeps
+  /// ten levels open ahead of it.
+  final int highestCompleted;
+
+  /// Generated boards that were proved solvable, kept so the check runs once
+  /// and the same board comes back after a restart.
+  final Map<String, String> levelCache;
+
+  /// The open window: three doors past the last win.
+  int get openLevels =>
+      highestCompleted + SaveRepository.levelsAhead;
+
   SaveData copyWith({
     int? saveVersion,
     int? unlockedLevels,
     Set<String>? completedLevels,
     Map<String, int>? levelStars,
     bool? soundEnabled,
+    int? highestCompleted,
+    Map<String, String>? levelCache,
   }) {
     return SaveData(
       saveVersion: saveVersion ?? this.saveVersion,
@@ -34,6 +50,8 @@ class SaveData {
       completedLevels: completedLevels ?? this.completedLevels,
       levelStars: levelStars ?? this.levelStars,
       soundEnabled: soundEnabled ?? this.soundEnabled,
+      highestCompleted: highestCompleted ?? this.highestCompleted,
+      levelCache: levelCache ?? this.levelCache,
     );
   }
 
@@ -50,11 +68,20 @@ class SaveRepository {
 
   static const int currentVersion = 1;
 
+  /// How many levels stay open ahead of the last one finished.
+  ///
+  /// Three, not ten: a wide window lets a player skip ahead into a board they
+  /// are not ready for, hit a wall, and put the game down. Three keeps the
+  /// difficulty curve honest.
+  static const int levelsAhead = 3;
+
   static const String keyVersion = 'save_version';
   static const String keyUnlocked = 'unlocked_levels';
   static const String keyCompleted = 'completed_levels';
   static const String keyStars = 'level_stars';
   static const String keySound = 'sound_enabled';
+  static const String keyHighest = 'highest_completed';
+  static const String keyLevelCache = 'level_cache';
 
   Future<SaveData> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -70,9 +97,21 @@ class SaveRepository {
       final decoded = jsonDecode(starsRaw) as Map<String, dynamic>;
       decoded.forEach((key, value) => stars[key] = (value as num).toInt());
     }
+    final cacheRaw = prefs.getString(keyLevelCache);
+    final cache = <String, String>{};
+    if (cacheRaw != null && cacheRaw.isNotEmpty) {
+      (jsonDecode(cacheRaw) as Map<String, dynamic>)
+          .forEach((key, value) => cache[key] = value as String);
+    }
+    final unlocked = prefs.getInt(keyUnlocked) ?? 1;
+    // Older saves only knew "how many levels are open", which was one past the
+    // last win. Convert that into the furthest level finished.
+    final highest = prefs.getInt(keyHighest) ?? (unlocked > 1 ? unlocked - 1 : 0);
     return SaveData(
       saveVersion: version,
-      unlockedLevels: prefs.getInt(keyUnlocked) ?? 1,
+      highestCompleted: highest,
+      levelCache: cache,
+      unlockedLevels: highest + levelsAhead,
       completedLevels: completed.toSet(),
       levelStars: stars,
       soundEnabled: prefs.getBool(keySound) ?? true,
@@ -86,6 +125,8 @@ class SaveRepository {
     await prefs.setStringList(keyCompleted, data.completedLevels.toList());
     await prefs.setString(keyStars, jsonEncode(data.levelStars));
     await prefs.setBool(keySound, data.soundEnabled);
+    await prefs.setInt(keyHighest, data.highestCompleted);
+    await prefs.setString(keyLevelCache, jsonEncode(data.levelCache));
   }
 
   Future<void> clear() async {
@@ -95,5 +136,7 @@ class SaveRepository {
     await prefs.remove(keyCompleted);
     await prefs.remove(keyStars);
     await prefs.remove(keySound);
+    await prefs.remove(keyHighest);
+    await prefs.remove(keyLevelCache);
   }
 }

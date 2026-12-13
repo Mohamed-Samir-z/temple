@@ -4,6 +4,7 @@ import '../app/strings.dart';
 import '../core/models/level_data.dart';
 import '../rendering/game_colors.dart';
 import 'icon_button_round.dart';
+import 'law_badges.dart';
 import 'star_row.dart';
 
 /// Top bar: back, level name, reset, sound, language.
@@ -12,6 +13,7 @@ class GameHud extends StatelessWidget {
     super.key,
     required this.strings,
     required this.level,
+    required this.levelNumber,
     required this.moves,
     required this.stars,
     required this.best,
@@ -24,6 +26,10 @@ class GameHud extends StatelessWidget {
 
   final Strings strings;
   final LevelData level;
+
+  /// The number of the room the player is standing in. With levels that never
+  /// end, the number is the map.
+  final int levelNumber;
   final int moves;
   final int stars;
   final int best;
@@ -49,14 +55,43 @@ class GameHud extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  strings.levelTitle(level.titleAr, level.titleEn),
-                  style: const TextStyle(
-                    color: GameColors.gold,
-                    fontSize: 15,
-                    letterSpacing: 0.6,
-                    fontWeight: FontWeight.w600,
-                  ),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 2),
+                      decoration: BoxDecoration(
+                        color: GameColors.alpha(GameColors.turquoise, 0.14),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: GameColors.alpha(GameColors.turquoise, 0.45),
+                        ),
+                      ),
+                      child: Text(
+                        '$levelNumber',
+                        style: const TextStyle(
+                          color: GameColors.turquoise,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        strings.levelTitle(level.titleAr, level.titleEn),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: GameColors.gold,
+                          fontSize: 15,
+                          letterSpacing: 0.6,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 4),
                 Row(
@@ -71,6 +106,8 @@ class GameHud extends StatelessWidget {
                         letterSpacing: 0.4,
                       ),
                     ),
+                    const SizedBox(width: 8),
+                    LawBadges(rules: level.rules),
                   ],
                 ),
               ],

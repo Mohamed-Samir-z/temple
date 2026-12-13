@@ -1,0 +1,28 @@
+{
+  "id": "gen-15",
+  "titleAr": "الكهف",
+  "titleEn": "Cave",
+  "par": 4,
+  "source": {
+    "row": 3,
+    "col": 7
+  },
+  "sourceDirection": "west",
+  "rules": {
+    "maxBounces": 4,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "..b.....",
+    "D.......",
+    "........",
+    "...\\o\\.@",
+    "........",
+    ".b./.\\..",
+    ".......b",
+    "........"
+  ]
+}

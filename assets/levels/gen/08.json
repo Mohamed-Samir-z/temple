@@ -1,0 +1,28 @@
+{
+  "id": "gen-08",
+  "titleAr": "المرآة",
+  "titleEn": "Mirror",
+  "par": 3,
+  "source": {
+    "row": 7,
+    "col": 3
+  },
+  "sourceDirection": "north",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "D.......",
+    "...b.b..",
+    "........",
+    "........",
+    "........",
+    "...\\.../",
+    "........",
+    "...@o..\\"
+  ]
+}

@@ -6,7 +6,9 @@ import 'app/strings.dart';
 import 'controllers/game_controller.dart';
 import 'core/logic/daily_challenge.dart';
 import 'core/models/level_data.dart';
+import 'data/level_catalog.dart';
 import 'data/level_repository.dart';
+import 'data/level_source.dart';
 import 'data/save_repository.dart';
 import 'rendering/game_colors.dart';
 import 'screens/home_screen.dart';
@@ -20,8 +22,20 @@ Future<void> main() async {
   ));
 
   const repository = LevelRepository();
-  final levels = await repository.load();
   final save = await const SaveRepository().load();
+  var liveSave = save;
+
+  // The catalog holds the twenty generated campaign boards plus every level
+  // after them, which it builds on demand from the level number.
+  final catalog = LevelCatalog(
+    repository: repository,
+    cache: save.levelCache,
+    persistCache: (cache) async {
+      liveSave = liveSave.copyWith(levelCache: cache);
+      await const SaveRepository().save(liveSave);
+    },
+  );
+  await catalog.load();
   // On the web, ?law=1 previews a specific daily law (used by the docs page
   // and the screenshot tool). Without it, the calendar decides.
   const challenge = DailyChallenge();
@@ -37,7 +51,7 @@ Future<void> main() async {
   final dailyLevel = await repository.loadOne(daily.assetPath);
 
   runApp(TempleApp(
-    levels: levels,
+    catalog: catalog,
     save: save,
     dailyLevel: dailyLevel,
     dailyLawAr: daily.lawAr,
@@ -48,13 +62,17 @@ Future<void> main() async {
 class TempleApp extends StatefulWidget {
   const TempleApp({
     super.key,
-    required this.levels,
+    this.catalog,
+    this.levels = const [],
     required this.save,
     this.dailyLevel,
     this.dailyLawAr = '',
     this.dailyLawEn = '',
   });
 
+  /// The endless campaign. When null, the app runs the fixed [levels] list,
+  /// which is what the tests use.
+  final LevelCatalog? catalog;
   final List<LevelData> levels;
   final SaveData save;
   final LevelData? dailyLevel;
@@ -67,11 +85,17 @@ class TempleApp extends StatefulWidget {
 
 class _TempleAppState extends State<TempleApp> {
   final ValueNotifier<bool> _arabic = ValueNotifier<bool>(true);
-  late final GameController _controller = GameController(
-    levels: widget.levels,
-    saveRepository: const SaveRepository(),
-    save: widget.save,
-  );
+  late final GameController _controller = widget.catalog == null
+      ? GameController(
+          levels: FixedLevels(widget.levels),
+          saveRepository: const SaveRepository(),
+          save: widget.save,
+        )
+      : GameController.campaign(
+          catalog: widget.catalog!,
+          saveRepository: const SaveRepository(),
+          save: widget.save,
+        );
 
   @override
   void dispose() {

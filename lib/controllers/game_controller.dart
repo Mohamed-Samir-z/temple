@@ -5,6 +5,8 @@ import '../core/models/cell_type.dart';
 import '../core/models/grid_position.dart';
 import '../core/models/level_data.dart';
 import '../core/models/mirror_state.dart';
+import '../data/level_catalog.dart';
+import '../data/level_source.dart';
 import '../data/save_repository.dart';
 
 /// Owns the puzzle: which level is open, where every mirror points, and the
@@ -14,25 +16,45 @@ import '../data/save_repository.dart';
 /// the screen can rebuild with a ListenableBuilder and nothing else.
 class GameController extends ChangeNotifier {
   GameController({
-    required List<LevelData> levels,
+    required LevelSource levels,
     required SaveRepository saveRepository,
     SaveData save = const SaveData(),
     int startLevel = 0,
-  })  : // ignore: prefer_initializing_formals
-        _levels = List<LevelData>.unmodifiable(levels),
+    this.recordsProgress = true,
+  })  : _source = levels,
         _saveRepository = saveRepository,
         _save = save {
-    _openLevel(startLevel.clamp(0, _levels.length - 1));
+    _openLevel(startLevel.clamp(0, _source.length - 1));
   }
 
-  final List<LevelData> _levels;
+  /// The endless campaign: a catalog of boards and a window of ten open doors
+  /// ahead of the last win.
+  factory GameController.campaign({
+    required LevelCatalog catalog,
+    required SaveRepository saveRepository,
+    SaveData save = const SaveData(),
+    int startLevel = 0,
+  }) {
+    return GameController(
+      levels: CampaignLevels(catalog, save.openLevels),
+      saveRepository: saveRepository,
+      save: save,
+      startLevel: startLevel,
+    );
+  }
+
+  final LevelSource _source;
   final SaveRepository _saveRepository;
+
+  /// False for the daily puzzle and for a random level: they are side rooms,
+  /// so winning one must not move the campaign window.
+  final bool recordsProgress;
 
   SaveData _save;
   int _levelIndex = 0;
 
   /// The board as it is right now. Movable stones change it, so it is not
-  /// always the pristine level from the list.
+  /// always the pristine level from the source.
   late LevelData _board;
   late List<MirrorState> _mirrors;
   late LightSolution _solution;
@@ -41,8 +63,25 @@ class GameController extends ChangeNotifier {
   List<MirrorState> _mirrorsBeforeTurn = const [];
   int _solveCount = 0;
 
-  List<LevelData> get levels => _levels;
+  LevelSource get source => _source;
+
+  /// How many levels are open right now.
+  int get levelCount => _source.length;
+
   int get levelIndex => _levelIndex;
+
+  /// The number the player sees: one-based, and it never stops growing.
+  int get levelNumber => _source.numberAt(_levelIndex);
+
+  /// A generated board by number, for the random-level door.
+  LevelData? levelByNumber(int number) {
+    final source = _source;
+    if (source is CampaignLevels && number > 0) {
+      return source.catalog.levelAt(number - 1);
+    }
+    return null;
+  }
+
   LevelData get level => _board;
   List<MirrorState> get mirrors => List<MirrorState>.unmodifiable(_mirrors);
   LightSolution get solution => _solution;
@@ -53,7 +92,13 @@ class GameController extends ChangeNotifier {
   int get solveCount => _solveCount;
   SaveData get save => _save;
   bool get soundEnabled => _save.soundEnabled;
-  int get unlockedLevels => _save.unlockedLevels;
+
+  /// Levels open right now, always ten past the furthest win.
+  int get unlockedLevels => _source.length;
+
+  int get highestCompleted => _save.highestCompleted;
+
+  bool get hasNext => _levelIndex + 1 < _source.length;
 
   int get stars {
     if (!solved) return 0;
@@ -62,12 +107,16 @@ class GameController extends ChangeNotifier {
     return 1;
   }
 
-  bool isUnlocked(int index) => index < _save.unlockedLevels;
+  bool isUnlocked(int index) => index >= 0 && index < _source.length;
 
-  int starsFor(int index) => _save.starsFor(_levels[index].id);
+  int starsFor(int index) => _save.starsFor(_source.idAt(index));
 
   /// Stars for any level id, including today's daily puzzle.
   int starsForId(String levelId) => _save.starsFor(levelId);
+
+  String titleArAt(int index) => _source.titleArAt(index);
+
+  String titleEnAt(int index) => _source.titleEnAt(index);
 
   /// The stone the beam is resting on, if the law allows sliding it.
   GridPosition? get litStone {
@@ -108,14 +157,14 @@ class GameController extends ChangeNotifier {
   }
 
   void nextLevel() {
-    if (_levelIndex + 1 >= _levels.length) return;
-    _openLevel(_levelIndex + 1);
+    final next = _levelIndex + 1;
+    if (next >= _source.length) return;
+    _openLevel(next);
     notifyListeners();
   }
 
   void goToLevel(int index) {
-    if (index < 0 || index >= _levels.length) return;
-    if (!isUnlocked(index)) return;
+    if (index < 0 || index >= _source.length) return;
     _openLevel(index);
     notifyListeners();
   }
@@ -154,7 +203,7 @@ class GameController extends ChangeNotifier {
 
   void _openLevel(int index) {
     _levelIndex = index;
-    _board = _levels[index];
+    _board = _source.levelAt(index);
     _mirrors = List<MirrorState>.of(level.initialMirrors);
     _solution = LightSolver(level).solve(_mirrors);
     _moves = 0;
@@ -169,13 +218,23 @@ class GameController extends ChangeNotifier {
     if (stars[id] == null || stars[id]! < this.stars) {
       stars[id] = this.stars;
     }
-    final unlocked = _save.unlockedLevels < _levelIndex + 2
-        ? _levelIndex + 2
-        : _save.unlockedLevels;
+
+    final number = levelNumber;
+    final highest = recordsProgress && number > _save.highestCompleted
+        ? number
+        : _save.highestCompleted;
+
+    // Winning pushes the window forward: three levels ahead of the last one.
+    final source = _source;
+    if (source is CampaignLevels) {
+      source.openCount = highest + SaveRepository.levelsAhead;
+    }
+
     _save = _save.copyWith(
       completedLevels: completed,
       levelStars: stars,
-      unlockedLevels: unlocked.clamp(1, _levels.length),
+      highestCompleted: highest,
+      unlockedLevels: source.length,
     );
     // Fire and forget: a save failure must never break the puzzle.
     _saveRepository.save(_save);

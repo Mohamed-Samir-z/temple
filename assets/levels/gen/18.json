@@ -1,0 +1,30 @@
+{
+  "id": "gen-18",
+  "titleAr": "النهر",
+  "titleEn": "River",
+  "par": 4,
+  "source": {
+    "row": 3,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 5,
+    "coloredMirrors": true,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {
+    "1,5": "lapis"
+  },
+  "grid": [
+    "...b....",
+    "b..../..",
+    "........",
+    "@./.....",
+    "D.....\\o",
+    "b.......",
+    "........",
+    "../...\\."
+  ]
+}

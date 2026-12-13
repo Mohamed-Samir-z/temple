@@ -1,0 +1,28 @@
+{
+  "id": "gen-04",
+  "titleAr": "الصحن",
+  "titleEn": "Basin",
+  "par": 2,
+  "source": {
+    "row": 4,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "........",
+    ".....b.D",
+    "........",
+    "........",
+    "@.../...",
+    "........",
+    "..../o..",
+    "........"
+  ]
+}

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:temple/controllers/game_controller.dart';
+import 'package:temple/data/level_source.dart';
 import 'package:temple/core/logic/light_solver.dart';
 import 'package:temple/core/models/cell_type.dart';
 import 'package:temple/core/models/direction.dart';
@@ -51,7 +52,7 @@ void main() {
 
     test('with the law off, the same stone can never move', () {
       final controller = GameController(
-        levels: [_pushBoard(law: false)],
+        levels: FixedLevels([_pushBoard(law: false)]),
         saveRepository: const SaveRepository(),
       );
       expect(controller.litStone, isNull);
@@ -62,7 +63,7 @@ void main() {
 
     test('with the law on, one tap slides the lit stone off the path', () {
       final controller = GameController(
-        levels: [_pushBoard(law: true)],
+        levels: FixedLevels([_pushBoard(law: true)]),
         saveRepository: const SaveRepository(),
       );
       expect(controller.litStone, const GridPosition(3, 3));
@@ -79,7 +80,7 @@ void main() {
 
     test('tapping a stone that is not lit does nothing', () {
       final controller = GameController(
-        levels: [_pushBoard(law: true)],
+        levels: FixedLevels([_pushBoard(law: true)]),
         saveRepository: const SaveRepository(),
       );
       controller.tap(const GridPosition(1, 1));
@@ -88,7 +89,7 @@ void main() {
 
     test('reset puts the stone back', () {
       final controller = GameController(
-        levels: [_pushBoard(law: true)],
+        levels: FixedLevels([_pushBoard(law: true)]),
         saveRepository: const SaveRepository(),
       );
       controller.tap(const GridPosition(3, 3));
@@ -119,7 +120,7 @@ void main() {
         rules: const PuzzleRules(movableBlocks: true),
       );
       final controller = GameController(
-        levels: [level],
+        levels: FixedLevels([level]),
         saveRepository: const SaveRepository(),
       );
       controller.tap(const GridPosition(3, 3));
@@ -139,7 +140,7 @@ void main() {
 
     test('is solved by one tap on the lit stone', () {
       final controller = GameController(
-        levels: [_dailyPush()],
+        levels: FixedLevels([_dailyPush()]),
         saveRepository: const SaveRepository(),
       );
       final stone = controller.level.movableStones.first;

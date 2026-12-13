@@ -1,0 +1,28 @@
+{
+  "id": "gen-05",
+  "titleAr": "السلّم",
+  "titleEn": "Stair",
+  "par": 2,
+  "source": {
+    "row": 4,
+    "col": 0
+  },
+  "sourceDirection": "east",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    ".....D..",
+    "........",
+    "........",
+    "........",
+    "@.../...",
+    "......b.",
+    "........",
+    ".o..\\..."
+  ]
+}

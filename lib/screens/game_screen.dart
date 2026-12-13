@@ -12,6 +12,7 @@ import '../rendering/game_painter.dart';
 import '../rendering/grid_painter.dart';
 import '../rendering/isometric_projection.dart';
 import '../rendering/light_painter.dart';
+import '../rendering/success_burst_painter.dart';
 import '../widgets/hud.dart';
 import '../widgets/level_complete_overlay.dart';
 
@@ -90,6 +91,8 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
       _seenSolves = controller.solveCount;
       _animations.playTarget();
       _animations.playSuccess();
+      // The eye opening is the one moment worth a real jolt in the hand.
+      HapticFeedback.heavyImpact();
       _sound.play(GameSound.target);
       Future<void>.delayed(const Duration(milliseconds: 220), () {
         if (mounted) _sound.play(GameSound.success);
@@ -189,6 +192,18 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                           ),
                         ),
                       ),
+                      if (controller.solved &&
+                          controller.level.targets.isNotEmpty)
+                        RepaintBoundary(
+                          child: CustomPaint(
+                            painter: SuccessBurstPainter(
+                              origin: projection
+                                  .centerOf(controller.level.targets.first),
+                              progress: _animations.success.value,
+                              seed: controller.level.id.hashCode,
+                            ),
+                          ),
+                        ),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTapUp: (details) =>
@@ -200,6 +215,7 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                             GameHud(
                               strings: widget.strings,
                               level: controller.level,
+                              levelNumber: controller.levelNumber,
                               moves: controller.moves,
                               stars: controller.starsFor(controller.levelIndex),
                               best: controller.level.par,
@@ -231,11 +247,9 @@ class _GameScreenState extends State<GameScreen> with TickerProviderStateMixin {
                                     stars: controller.stars,
                                     moves: controller.moves,
                                     best: controller.level.par,
-                                    isLastLevel: controller.levelIndex >=
-                                        controller.levels.length - 1,
+                                    isLastLevel: !controller.hasNext,
                                     onNext: () {
-                                      if (controller.levelIndex >=
-                                          controller.levels.length - 1) {
+                                      if (!controller.hasNext) {
                                         Navigator.of(context).maybePop();
                                       } else {
                                         controller.nextLevel();

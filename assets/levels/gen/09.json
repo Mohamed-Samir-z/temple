@@ -1,0 +1,28 @@
+{
+  "id": "gen-09",
+  "titleAr": "الرمل",
+  "titleEn": "Sand",
+  "par": 3,
+  "source": {
+    "row": 0,
+    "col": 7
+  },
+  "sourceDirection": "south",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "...\\o..@",
+    "b.......",
+    "........",
+    "........",
+    ".../...\\",
+    "........",
+    ".......b",
+    "...D...."
+  ]
+}

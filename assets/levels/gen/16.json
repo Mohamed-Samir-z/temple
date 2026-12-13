@@ -1,0 +1,28 @@
+{
+  "id": "gen-16",
+  "titleAr": "الشمس",
+  "titleEn": "Sun",
+  "par": 4,
+  "source": {
+    "row": 0,
+    "col": 6
+  },
+  "sourceDirection": "south",
+  "rules": {
+    "maxBounces": 4,
+    "coloredMirrors": true,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "....D.@.",
+    "...b....",
+    "..\\...\\.",
+    "......b.",
+    "....o...",
+    "........",
+    "../.\\...",
+    "........"
+  ]
+}

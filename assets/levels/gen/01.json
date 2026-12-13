@@ -1,0 +1,28 @@
+{
+  "id": "gen-01",
+  "titleAr": "الفجر",
+  "titleEn": "Dawn",
+  "par": 1,
+  "source": {
+    "row": 2,
+    "col": 7
+  },
+  "sourceDirection": "west",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "...o....",
+    ".......D",
+    ".../...@",
+    "........",
+    "........",
+    "........",
+    "....\\...",
+    "........"
+  ]
+}

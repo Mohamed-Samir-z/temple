@@ -1,0 +1,28 @@
+{
+  "id": "gen-11",
+  "titleAr": "القمر",
+  "titleEn": "Moon",
+  "par": 3,
+  "source": {
+    "row": 0,
+    "col": 3
+  },
+  "sourceDirection": "south",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    "...@....",
+    "........",
+    "....bo/.",
+    "....b...",
+    ".../..\\.",
+    "../.....",
+    ".......D",
+    "........"
+  ]
+}

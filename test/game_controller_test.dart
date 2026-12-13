@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:temple/controllers/game_controller.dart';
+import 'package:temple/data/level_source.dart';
 import 'package:temple/core/models/direction.dart';
 import 'package:temple/core/models/grid_position.dart';
 import 'package:temple/core/models/level_data.dart';
@@ -52,7 +53,7 @@ void main() {
   group('GameController', () {
     test('a tap turns the mirror, fires the beam and counts the move', () {
       final controller = GameController(
-        levels: [_level('a'), _level('b')],
+        levels: FixedLevels([_level('a'), _level('b')]),
         saveRepository: const SaveRepository(),
       );
       expect(controller.solved, isFalse);
@@ -69,7 +70,7 @@ void main() {
 
     test('tapping empty floor or a wall changes nothing', () {
       final controller = GameController(
-        levels: [_level('a')],
+        levels: FixedLevels([_level('a')]),
         saveRepository: const SaveRepository(),
       );
       controller.tap(const GridPosition(0, 0));
@@ -79,7 +80,7 @@ void main() {
 
     test('reset puts the mirrors back and zeroes the moves', () {
       final controller = GameController(
-        levels: [_level('a')],
+        levels: FixedLevels([_level('a')]),
         saveRepository: const SaveRepository(),
       );
       controller.tap(const GridPosition(4, 4));
@@ -88,25 +89,26 @@ void main() {
       expect(controller.solved, isFalse);
     });
 
-    test('solving records stars and unlocks the next level', () {
+    test('solving records stars and moves the window forward', () {
       final controller = GameController(
-        levels: [_level('a'), _level('b')],
+        levels: FixedLevels([_level('a'), _level('b')]),
         saveRepository: const SaveRepository(),
       );
-      expect(controller.isUnlocked(1), isFalse);
       controller.tap(const GridPosition(4, 4));
 
       expect(controller.stars, 3);
       expect(controller.save.isCompleted('a'), isTrue);
       expect(controller.save.starsFor('a'), 3);
-      expect(controller.isUnlocked(1), isTrue);
+      expect(controller.save.highestCompleted, 1);
+      expect(controller.starsFor(0), 3);
+      expect(controller.hasNext, isTrue);
     });
 
     test('extra moves cost stars', () {
       // Two mirrors, par 2: fiddling with one before solving costs stars even
       // though the answer ends up the same.
       final controller = GameController(
-        levels: [_stoneLevel()],
+        levels: FixedLevels([_stoneLevel()]),
         saveRepository: const SaveRepository(),
       );
       const mirrorA = GridPosition(3, 2);
@@ -130,7 +132,7 @@ void main() {
 
     test('taps are ignored once the puzzle is solved', () {
       final controller = GameController(
-        levels: [_level('a')],
+        levels: FixedLevels([_level('a')]),
         saveRepository: const SaveRepository(),
       );
       controller.tap(const GridPosition(4, 4));
@@ -141,7 +143,7 @@ void main() {
 
     test('the sound setting is remembered', () async {
       final controller = GameController(
-        levels: [_level('a')],
+        levels: FixedLevels([_level('a')]),
         saveRepository: const SaveRepository(),
       );
       expect(controller.soundEnabled, isTrue);
@@ -152,7 +154,7 @@ void main() {
 
     test('the beam is solved once per tap, not per rebuild', () {
       final controller = GameController(
-        levels: [_level('a')],
+        levels: FixedLevels([_level('a')]),
         saveRepository: const SaveRepository(),
       );
       final before = controller.solution;
@@ -166,14 +168,16 @@ void main() {
     test('round-trips a save', () async {
       const repository = SaveRepository();
       await repository.save(const SaveData(
-        unlockedLevels: 2,
+        highestCompleted: 1,
         completedLevels: {'a'},
         levelStars: {'a': 3},
         soundEnabled: false,
       ));
 
       final loaded = await repository.load();
-      expect(loaded.unlockedLevels, 2);
+      expect(loaded.highestCompleted, 1);
+      // Ten doors stay open past the furthest win.
+      expect(loaded.unlockedLevels, 1 + SaveRepository.levelsAhead);
       expect(loaded.completedLevels, {'a'});
       expect(loaded.starsFor('a'), 3);
       expect(loaded.soundEnabled, isFalse);
@@ -182,7 +186,8 @@ void main() {
 
     test('an empty save starts at the first level with sound on', () async {
       final loaded = await const SaveRepository().load();
-      expect(loaded.unlockedLevels, 1);
+      expect(loaded.highestCompleted, 0);
+      expect(loaded.unlockedLevels, SaveRepository.levelsAhead);
       expect(loaded.completedLevels, isEmpty);
       expect(loaded.soundEnabled, isTrue);
     });

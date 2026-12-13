@@ -1,0 +1,28 @@
+{
+  "id": "gen-07",
+  "titleAr": "الظل",
+  "titleEn": "Shade",
+  "par": 2,
+  "source": {
+    "row": 5,
+    "col": 7
+  },
+  "sourceDirection": "west",
+  "rules": {
+    "maxBounces": 8,
+    "coloredMirrors": false,
+    "beamTint": "amber",
+    "movableBlocks": false
+  },
+  "tints": {},
+  "grid": [
+    ".D......",
+    "........",
+    "........",
+    "........",
+    "...\\..b.",
+    "...\\...@",
+    "........",
+    "o..\\...."
+  ]
+}

@@ -9,15 +9,20 @@ import '../core/models/level_data.dart';
 /// Levels live as JSON in assets/levels so they can be edited without touching
 /// code, and so the same files feed the tests.
 class LevelRepository {
-  const LevelRepository({this.assetPaths = defaultAssetPaths});
+  const LevelRepository({List<String>? assetPaths}) : _assetPaths = assetPaths;
 
-  static const List<String> defaultAssetPaths = [
-    'assets/levels/01_first_light.json',
-    'assets/levels/02_stone.json',
-    'assets/levels/03_two_mirrors.json',
-  ];
+  final List<String>? _assetPaths;
 
-  final List<String> assetPaths;
+  List<String> get assetPaths => _assetPaths ?? defaultAssetPaths;
+
+  /// The campaign, in order. Every one of these files was written by
+  /// tool/generate_levels.dart after passing the validator.
+  static const int campaignLength = 20;
+
+  static List<String> get defaultAssetPaths => [
+        for (var i = 1; i <= campaignLength; i++)
+          'assets/levels/gen/${i.toString().padLeft(2, '0')}.json',
+      ];
 
   Future<List<LevelData>> load() async {
     final levels = <LevelData>[];

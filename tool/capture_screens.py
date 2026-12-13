@@ -1,7 +1,8 @@
 """Capture real gameplay screenshots from the release web build.
 
 Runs a headless Chrome over build/web with every request served from disk, so
-no network is needed. Coordinates come from test/layout_probe_test.dart.
+no network is needed. Coordinates come from test/layout_probe_test.dart and the
+taps come from tool/print_solutions.dart, so nothing here is guessed.
 """
 import glob
 import json
@@ -14,10 +15,8 @@ from playwright.sync_api import sync_playwright
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build', 'web')
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'docs', 'screens')
 COORDS = '/tmp/coords.json'
+SOLUTIONS = '/tmp/solutions.json'
 BACK = (34.0, 28.0)   # the HUD menu button, top-left
-DAILY_CARD = (369.9, 882.0)
-DAILY_MIRROR_A = (315.25, 707.25)   # row 3, col 2
-DAILY_MIRROR_C = (449.5, 640.1)     # row 0, col 2
 
 MIME = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript',
         '.json': 'application/json', '.wasm': 'application/wasm', '.png': 'image/png',
@@ -56,11 +55,28 @@ def handler(route):
 
 def main():
     coords = json.load(open(COORDS))
-    cards, cells = coords['cards'], coords['cells']
+    cells = coords['cells']
+    solutions = json.load(open(SOLUTIONS))
+
+    first = coords['tiles']['1']
+    sixth = coords['tiles']['6']
+    row_step = sixth[1] - first[1]
+    col_step = first[0] - coords['tiles']['2'][0]
+
+    def tile(number):
+        row, col = divmod(number - 1, 5)
+        return (first[0] - col * col_step, first[1] + row * row_step)
+
+    def tap_solution(page, level_id, settle=1500):
+        for row, col in solutions[level_id]:
+            page.mouse.click(*cells['%s:%d,%d' % (level_id, row, col)])
+            page.wait_for_timeout(900)
+        page.wait_for_timeout(settle)
+
     os.makedirs(OUT, exist_ok=True)
 
     def shot(page, name):
-        page.screenshot(path=os.path.join(OUT, f'{name}.png'))
+        page.screenshot(path=os.path.join(OUT, name + '.png'))
         print('shot', name)
 
     with sync_playwright() as p:
@@ -71,39 +87,71 @@ def main():
         page.on('pageerror', lambda e: print('PAGEERROR', str(e)[:200]))
 
         page.goto('http://temple.local/', wait_until='load')
+        page.wait_for_timeout(3000)
+        # A player twenty rooms in: the window is three past the last win, so
+        # the menu needs a save that far along to show a real campaign.
+        page.evaluate("window.localStorage.setItem('flutter.highest_completed', '20')")
+        page.reload(wait_until='load')
         page.wait_for_timeout(6000)
         shot(page, '01_home')
 
-        # today's puzzle, under the one-colour law
-        page.mouse.click(*DAILY_CARD); page.wait_for_timeout(1800)
-        shot(page, '09_daily_colour')
-        page.mouse.click(*DAILY_MIRROR_A); page.wait_for_timeout(1000)
-        shot(page, '10_daily_aim')
-        page.mouse.click(*DAILY_MIRROR_C); page.wait_for_timeout(1800)
-        shot(page, '11_daily_solved')
-        page.mouse.click(BACK[0], BACK[1]); page.wait_for_timeout(1200)
+        # today's puzzle under its law
+        if 'daily' in coords:
+            page.mouse.click(*coords['daily'])
+            page.wait_for_timeout(1800)
+            shot(page, '09_daily_law')
+            tap_solution(page, 'daily-one-colour')
+            shot(page, '10_daily_solved')
+            page.mouse.click(*BACK)
+            page.wait_for_timeout(1400)
 
-        page.mouse.click(*cards[0]); page.wait_for_timeout(1800)
+        # the tutorial room
+        page.mouse.click(*tile(1))
+        page.wait_for_timeout(1800)
         shot(page, '02_level1_start')
-        page.mouse.click(*cells['first-light:4,4']); page.wait_for_timeout(1700)
+        tap_solution(page, 'gen-01', settle=700)
         shot(page, '03_level1_solved')
+        page.mouse.click(*BACK)
+        page.wait_for_timeout(1400)
 
-        # Back to the menu through the HUD button, then into the next puzzle.
-        page.mouse.click(BACK[0], BACK[1]); page.wait_for_timeout(1400)
-        page.mouse.click(*cards[1]); page.wait_for_timeout(1800)
-        shot(page, '04_level2_block')
-        page.mouse.click(*cells['stone:3,2']); page.wait_for_timeout(1100)
-        shot(page, '05_level2_turned')
-        page.mouse.click(*cells['stone:5,2']); page.wait_for_timeout(1700)
-        shot(page, '06_level2_solved')
+        # three taps
+        page.mouse.click(*tile(8))
+        page.wait_for_timeout(1800)
+        shot(page, '04_level8_start')
+        tap_solution(page, 'gen-08')
+        shot(page, '05_level8_solved')
+        page.mouse.click(*BACK)
+        page.wait_for_timeout(1400)
 
-        page.mouse.click(BACK[0], BACK[1]); page.wait_for_timeout(1400)
-        page.mouse.click(*cards[2]); page.wait_for_timeout(1800)
-        shot(page, '07_level3_start')
-        for key in ('two-mirrors:0,3', 'two-mirrors:6,3', 'two-mirrors:6,6'):
-            page.mouse.click(*cells[key]); page.wait_for_timeout(900)
-        page.wait_for_timeout(1000)
-        shot(page, '08_level3_solved')
+        # the first law: the beam may bounce only so many times
+        page.mouse.click(*tile(13))
+        page.wait_for_timeout(1800)
+        shot(page, '06_level13_law')
+        tap_solution(page, 'gen-13')
+        shot(page, '07_level13_solved')
+        page.mouse.click(*BACK)
+        page.wait_for_timeout(1400)
+
+        # two laws at once
+        page.mouse.click(*tile(16))
+        page.wait_for_timeout(1800)
+        shot(page, '08_level16_laws')
+        page.mouse.click(*BACK)
+        page.wait_for_timeout(1400)
+
+        # past twenty: the board the game builds for itself
+        page.mouse.click(*tile(21))
+        page.wait_for_timeout(2200)
+        shot(page, '11_level21_generated')
+        page.mouse.click(*BACK)
+        page.wait_for_timeout(1400)
+
+        # the side door: a generated room from a random number
+        if 'random' in coords:
+            page.mouse.click(*coords['random'])
+            page.wait_for_timeout(2400)
+            shot(page, '12_random_level')
+
         browser.close()
 
 
