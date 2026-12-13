@@ -206,7 +206,7 @@ class _RandomDoorButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
@@ -216,10 +216,7 @@ class _RandomDoorButton extends StatelessWidget {
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.casino_rounded, size: 13, color: GameColors.turquoise),
-              SizedBox(width: 5),
-              Icon(Icons.arrow_forward_rounded,
-                  size: 11, color: GameColors.turquoise),
+              Icon(Icons.shuffle_rounded, size: 16, color: GameColors.turquoise),
             ],
           ),
         ),
