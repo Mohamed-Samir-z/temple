@@ -2,17 +2,17 @@ name: bootstrap
 on: [push, workflow_dispatch]
 permissions:
   contents: write
-  jobs:
-    unpack:
-        runs-on: ubuntu-latest
-            steps:
-                  - uses: actions/checkout@v4
-                        - name: Unpack the project
-                                run: |
-                                          unzip -q *.zip -d .
-                                                    rm -f *.zip
-                                                              git config user.email "bot@users.noreply.github.com"
-                                                                        git config user.name "temple-bootstrap"
-                                                                                  git add -A
-                                                                                            git commit -m "Temple: full project source"
-                                                                                                      git push
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the project
+        run: |
+          unzip -q -o *.zip -d .
+          rm -f *.zip bootstrap.yml
+          git config user.email "bot@users.noreply.github.com"
+          git config user.name "temple-bootstrap"
+          git add -A
+          git commit -m "Temple: full project source" || echo "nothing to commit"
+          git push
