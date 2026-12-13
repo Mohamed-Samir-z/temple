@@ -1,18 +1,55 @@
 name: bootstrap
-on: [push, workflow_dispatch]
+
+# Unpacks the project source from the v0.1.0 release asset into the repository,
+# commits it, then starts the CI workflow on that commit.
+
+on:
+  workflow_dispatch:
+
 permissions:
   contents: write
+  actions: write
+
 jobs:
   unpack:
+    name: Unpack source and commit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack the project
+        with:
+          fetch-depth: 0
+
+      - name: Download the source zip from the v0.1.0 release
         run: |
-          unzip -q -o *.zip -d .
-          rm -f *.zip bootstrap.yml
-          git config user.email "bot@users.noreply.github.com"
+          set -euo pipefail
+          curl -sSL -o /tmp/temple.zip \
+            https://github.com/Mohamed-Samir-z/temple/releases/download/v0.1.0/3-temple.zip
+          ls -l /tmp/temple.zip
+          unzip -l /tmp/temple.zip | tail -2
+
+      - name: Unpack into the repository
+        run: |
+          set -euo pipefail
+          unzip -o -q /tmp/temple.zip -d .
+          echo "files in tree: $(git status --porcelain | wc -l)"
+          ls -la
+          ls -la lib assets/levels .github/workflows
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
           git config user.name "temple-bootstrap"
+          git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "Temple: full project source" || echo "nothing to commit"
-          git push
+          git commit -m "Add Temple Flutter prototype: 3 puzzles, daily challenge, docs, CI"
+          git push origin HEAD:main
+
+      - name: Start CI on the new commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          sleep 8
+          gh workflow run ci.yml --ref main
+          sleep 5
+          gh run list --workflow ci.yml --limit 3
